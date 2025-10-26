@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disease Outbreak - AgriDetect</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'agri-green': '#4CAF50',
+            'agri-dark': '#2E7D32',
+            'agri-light': '#8BC34A',
+            'agri-brown': '#5D4037',
+            'agri-beige': '#EFEBE9',
+          },
+          fontFamily: {
+            'sans': ['Poppins', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    .leaf-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%232e7d32' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+    }
+    #map { 
+      height: 500px; 
+      width: 100%; 
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+    .disease-marker {
+      background-color: #ef4444;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+  </style>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement(
+            {pageLanguage: 'en', includedLanguages: 'hi,ta,te,bn,kn,ml,mr,pa,gu,ur,or'}, 
+            'google_translate_element'
+        );
+    }
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body class="bg-agri-beige min-h-screen font-sans leaf-pattern">
+    <div id="google_translate_element"></div>
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-agri-dark mb-2">Disease Outbreak Map</h1>
+      <p class="text-agri-brown">Check for reported plant diseases in your area</p>
+    </div>
+
+    <!-- Location Form -->
+    <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+      <form method="POST" class="space-y-4">
+        <input type="hidden" id="latitude" name="latitude">
+        <input type="hidden" id="longitude" name="longitude">
+        
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-agri-green mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="location-status" class="text-sm text-agri-brown">Detecting your location...</span>
+        </div>
+        
+        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-agri-green hover:bg-agri-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-agri-light transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          Check for Outbreaks
+        </button>
+      </form>
+    </div>
+
+    <!-- Results Section -->
+    {% if diseases %}
+      <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+        <div class="p-6 border-b border-gray-200">
+          <h2 class="text-xl font-semibold text-agri-dark">Nearby Disease Outbreaks</h2>
+        </div>
+        <div class="divide-y divide-gray-200">
+          {% for disease in diseases %}
+            <div class="p-4 hover:bg-agri-beige transition-colors">
+              <div class="flex items-start">
+                <div class="flex-shrink-0 bg-red-100 p-2 rounded-full">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <h3 class="text-lg font-medium text-agri-dark">{{ disease.disease_name }}</h3>
+                  <p class="text-sm text-agri-brown">
+                    <span class="font-medium">{{ disease.distance }} km</span> away • Reported on {{ disease.timestamp }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% elif diseases is not none %}
+      <div class="bg-white rounded-xl shadow-md p-6 mb-8 text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-2 text-lg font-medium text-agri-dark">No disease outbreaks found</h3>
+        <p class="mt-1 text-agri-brown">No plant diseases have been reported within 100km of your location.</p>
+      </div>
+    {% endif %}
+
+    <!-- Map Section -->
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <h2 class="text-xl font-semibold text-agri-dark mb-4">Outbreak Map</h2>
+      <div id="map"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-8 text-center text-sm text-agri-brown">
+      <p>© 2023 AgriDetect. Helping farmers stay informed.</p>
+    </footer>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Use the Geolocation API to get the user's location
+    let userLat = null, userLng = null;
+    const locationStatus = document.getElementById('location-status');
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          userLat = position.coords.latitude;
+          userLng = position.coords.longitude;
+          // Populate the hidden fields with latitude and longitude
+          document.getElementById('latitude').value = userLat;
+          document.getElementById('longitude').value = userLng;
+          locationStatus.textContent = `Location detected: ${userLat.toFixed(4)}, ${userLng.toFixed(4)}`;
+          // Initialize the map with user location
+          initMap();
+        },
+        function (error) {
+          console.error("Error getting geolocation: ", error);
+          locationStatus.textContent = "Unable to detect your location. Using default map view.";
+          locationStatus.classList.add('text-yellow-600');
+          // Initialize the map with default location
+          initMap();
+        }
+      );
+    } else {
+      locationStatus.textContent = "Geolocation is not supported by your browser. Using default map view.";
+      locationStatus.classList.add('text-yellow-600');
+      // Initialize the map with default location
+      initMap();
+    }
+
+    // Prepare disease data from the server
+    const diseasesData = JSON.parse('{{ diseases|default([])|tojson|safe }}');
+
+    // Initialize the map
+    function initMap() {
+      // Default center: if user location available, center on that, otherwise a default location
+      const centerLat = userLat || 20.5937;
+      const centerLng = userLng || 78.9629;
+      const map = L.map('map').setView([centerLat, centerLng], 8);
+
+      // Add OpenStreetMap tile layer
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+
+      // Custom icon for disease markers
+      const DiseaseIcon = L.divIcon({
+        className: 'disease-marker',
+        iconSize: [16, 16]
+      });
+
+      // Add marker for user's current location if available
+      if (userLat && userLng) {
+        L.marker([userLat, userLng], {
+          icon: L.divIcon({
+            className: 'user-marker',
+            html: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-agri-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>`,
+            iconSize: [24, 24]
+          })
+        })
+        .addTo(map)
+        .bindPopup("<strong>Your Location</strong>")
+        .openPopup();
+      }
+
+      // Add markers for each nearby disease outbreak
+      if (diseasesData && diseasesData.length > 0) {
+        diseasesData.forEach(function(disease) {
+          // Check if disease has valid latitude and longitude
+          if (disease.latitude && disease.longitude) {
+            L.marker([disease.latitude, disease.longitude], {
+              icon: DiseaseIcon
+            })
+            .addTo(map)
+            .bindPopup(`<div class="font-medium text-agri-dark">${disease.disease_name}</div>
+                        <div class="text-sm text-agri-brown">Distance: ${disease.distance} km</div>
+                        <div class="text-sm text-agri-brown">Reported: ${disease.timestamp}</div>`);
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>

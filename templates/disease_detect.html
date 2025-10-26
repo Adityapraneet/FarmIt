@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disease Detection - AgriDetect</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'agri-green': '#4CAF50',
+            'agri-dark': '#2E7D32',
+            'agri-light': '#8BC34A',
+            'agri-brown': '#5D4037',
+            'agri-beige': '#EFEBE9',
+          },
+          fontFamily: {
+            'sans': ['Poppins', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement(
+            {pageLanguage: 'en', includedLanguages: 'hi,ta,te,bn,kn,ml,mr,pa,gu,ur,or'}, 
+            'google_translate_element'
+        );
+    }
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    .leaf-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%232e7d32' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+    }
+    .file-upload-input {
+      width: 0.1px;
+      height: 0.1px;
+      opacity: 0;
+      overflow: hidden;
+      position: absolute;
+      z-index: -1;
+    }
+    .file-upload-label {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-agri-beige min-h-screen font-sans leaf-pattern">
+    <div id="google_translate_element"></div>
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <header class="mb-10 text-center">
+      <div class="flex justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-agri-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-agri-dark mb-2">Plant Disease Detection</h1>
+      <p class="text-agri-brown">Upload an image of your plant to identify potential diseases</p>
+    </header>
+
+    <!-- Results Section -->
+    {% if prediction %}
+    <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+      <div class="p-6 border-b border-gray-200">
+        <h2 class="text-xl font-semibold text-agri-dark">Diagnosis Results</h2>
+      </div>
+      <div class="p-6">
+        <div class="flex flex-col md:flex-row gap-6">
+          <div class="md:w-1/3">
+            <img src="{{ url_for('uploaded_file', filename=image_url) }}" alt="Uploaded Image" class="w-full h-auto rounded-lg shadow-md border border-gray-200">
+          </div>
+          <div class="md:w-2/3">
+            <div class="mb-4">
+              <h3 class="text-sm font-medium text-agri-dark">Detected Disease</h3>
+              <p class="text-2xl font-bold text-agri-green">{{ prediction }}</p>
+            </div>
+            <div class="mb-4">
+              <h3 class="text-sm font-medium text-agri-dark">Confidence Level</h3>
+              
+              <p class="text-sm text-agri-brown mt-1">{{ "%.2f"|format(confidence * 100) }}% confident</p>
+            </div>
+            <div>
+              <h3 class="text-sm font-medium text-agri-dark">Recommended Solution</h3>
+              <div class="prose max-w-none text-agri-brown bg-agri-beige p-4 rounded-lg mt-2">
+                {{ solution | safe }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-xl shadow-md p-8">
+      <form action="{{ url_for('farmer.disease_detect') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <input type="hidden" id="latitude" name="latitude">
+        <input type="hidden" id="longitude" name="longitude">
+        
+        <div>
+          <label class="block text-lg font-medium text-agri-dark mb-2">Upload Plant Image</label>
+          <p class="text-sm text-gray-500 mb-4">Upload a clear photo of the affected plant leaves or stem for accurate diagnosis</p>
+          
+          <div class="mt-1 flex flex-col items-center justify-center px-6 pt-5 pb-6 border-2 border-dashed border-agri-light rounded-lg bg-agri-beige">
+            <div class="space-y-1 text-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-agri-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <div class="flex text-sm text-agri-brown">
+                <label for="file" class="relative cursor-pointer bg-white rounded-md font-medium text-agri-green hover:text-agri-dark focus-within:outline-none">
+                  <span>Upload a file</span>
+                  <input id="file" name="file" type="file" class="sr-only" accept="image/*" required>
+                </label>
+                <p class="pl-1">or drag and drop</p>
+              </div>
+              <p class="text-xs text-gray-500">PNG, JPG, JPEG up to 5MB</p>
+            </div>
+            <p id="file-name" class="mt-2 text-sm text-agri-dark font-medium">
+              {% if not prediction %}No file chosen{% endif %}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center text-sm text-agri-brown">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-agri-green mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="location-status">Detecting your location...</span>
+        </div>
+
+        <div class="flex justify-center">
+          <button type="submit" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-agri-green hover:bg-agri-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-agri-light transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+            Detect Disease
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-sm text-agri-brown">
+      <p>© 2023 AgriDetect. Helping farmers grow healthier crops.</p>
+    </footer>
+  </div>
+
+  <script>
+    // File upload display
+    document.getElementById('file').addEventListener('change', function() {
+      var fileName = this.files[0] ? this.files[0].name : 'No file chosen';
+      document.getElementById('file-name').textContent = fileName;
+    });
+
+    // Geolocation
+    const locationStatus = document.getElementById('location-status');
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          document.getElementById('latitude').value = position.coords.latitude;
+          document.getElementById('longitude').value = position.coords.longitude;
+          locationStatus.textContent = `Location detected: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`;
+        },
+        function (error) {
+          console.error("Error getting geolocation: ", error);
+          locationStatus.textContent = "Unable to detect your location. Analysis will continue without location data.";
+          locationStatus.classList.add('text-yellow-600');
+        }
+      );
+    } else {
+      locationStatus.textContent = "Geolocation is not supported by your browser. Analysis will continue without location data.";
+      locationStatus.classList.add('text-yellow-600');
+    }
+  </script>
+</body>
+</html>

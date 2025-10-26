@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Disease Identification</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'agri-green': '#4CAF50',
+            'agri-dark': '#2E7D32',
+            'agri-light': '#8BC34A',
+            'agri-brown': '#5D4037',
+            'agri-beige': '#EFEBE9',
+          },
+          fontFamily: {
+            'sans': ['Poppins', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    .file-upload-input {
+      width: 0.1px;
+      height: 0.1px;
+      opacity: 0;
+      overflow: hidden;
+      position: absolute;
+      z-index: -1;
+    }
+    .file-upload-label {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .leaf-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%232e7d32' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+    }
+  </style>
+</head>
+<body class="bg-agri-beige min-h-screen font-sans leaf-pattern">
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <header class="mb-10 text-center">
+      <div class="flex justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-agri-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h1 class="text-4xl font-bold text-agri-dark mb-2">Plant Disease Identification</h1>
+      <p class="text-agri-brown">Upload an image of your plant to detect diseases and get expert solutions</p>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="mb-12 bg-white rounded-lg shadow-md p-4">
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="{{ url_for('index') }}" class="px-4 py-2 rounded-md hover:bg-agri-green hover:text-white transition-colors flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Disease Detection
+        </a>
+        <a href="{{ url_for('crop_recommendation') }}" class="px-4 py-2 rounded-md hover:bg-agri-green hover:text-white transition-colors flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          Crop Recommendation
+        </a>
+        
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'farmer' %}
+            <a href="{{ url_for('farmer.dashboard') }}" class="px-4 py-2 rounded-md hover:bg-agri-green hover:text-white transition-colors flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              Farmer Dashboard
+            </a>
+          {% elif current_user.role == 'distributor' %}
+            <a href="{{ url_for('distributor.dashboard') }}" class="px-4 py-2 rounded-md hover:bg-agri-green hover:text-white transition-colors flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              Distributor Dashboard
+            </a>
+          {% endif %}
+          <a href="{{ url_for('auth.logout') }}" class="px-4 py-2 rounded-md hover:bg-red-500 hover:text-white transition-colors flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Logout
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="px-4 py-2 rounded-md hover:bg-agri-green hover:text-white transition-colors flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            Login
+          </a>
+          <a href="{{ url_for('auth.register') }}" class="px-4 py-2 rounded-md hover:bg-agri-green hover:text-white transition-colors flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+            Register
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="bg-white rounded-xl shadow-lg overflow-hidden">
+      <!-- Upload Form -->
+      <div class="p-8 border-b border-gray-200">
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+          <div>
+            <label class="block text-lg font-medium text-agri-dark mb-2">Upload Plant Image</label>
+            <p class="text-sm text-gray-500 mb-4">Upload a clear photo of the affected plant leaves or stem for accurate diagnosis</p>
+            
+            <div class="mt-1 flex flex-col items-center justify-center px-6 pt-5 pb-6 border-2 border-dashed border-agri-light rounded-lg bg-agri-beige">
+              <div class="space-y-1 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12 text-agri-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <div class="flex text-sm text-agri-brown">
+                  <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-agri-green hover:text-agri-dark focus-within:outline-none">
+                    <span>Upload a file</span>
+                    <input id="file-upload" name="file" type="file" class="sr-only" accept="image/*" required>
+                  </label>
+                  <p class="pl-1">or drag and drop</p>
+                </div>
+                <p class="text-xs text-gray-500">PNG, JPG, JPEG up to 5MB</p>
+              </div>
+              <p id="file-name" class="mt-2 text-sm text-agri-dark font-medium"></p>
+            </div>
+          </div>
+
+          <div class="flex justify-center">
+            <button type="submit" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-agri-green hover:bg-agri-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-agri-light transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              Analyze Plant Health
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {% if prediction %}
+        <!-- Results Section -->
+        <div class="p-8">
+          <div class="mb-8">
+            <h2 class="text-2xl font-bold text-agri-dark mb-4">Diagnosis Results</h2>
+            <div class="bg-agri-beige p-6 rounded-lg">
+              <div class="flex flex-wrap items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-lg font-medium text-agri-dark">Detected Disease:</h3>
+                  <p class="text-2xl font-bold text-agri-green">{{ prediction }}</p>
+                </div>
+                <div class="bg-white px-4 py-2 rounded-full shadow-sm">
+                  <span class="text-agri-dark font-medium">Confidence: </span>
+                  <span class="font-bold text-agri-dark">{{ "%.2f"|format(confidence * 100) }}%</span>
+                </div>
+              </div>
+              
+              <div class="flex flex-col md:flex-row gap-6">
+                <div class="md:w-1/3">
+                  <img src="{{ url_for('uploaded_file', filename=image_url) }}" alt="Uploaded Image" class="w-full h-auto rounded-lg shadow-md border border-gray-200">
+                </div>
+                <div class="md:w-2/3">
+                  <h3 class="text-lg font-medium text-agri-dark mb-2">Recommended Solution</h3>
+                  <div class="prose max-w-none text-agri-brown bg-white p-4 rounded-lg border border-gray-200">
+                    {{ solution | safe }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <div class="ml-3">
+                <p class="text-sm text-yellow-700">
+                  This diagnosis is provided by AI and should be used as guidance only. For critical cases, consult with a professional agronomist.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-sm text-agri-brown">
+      <p>© 2023 AgriDetect. Helping farmers grow healthier crops.</p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('file-upload').addEventListener('change', function() {
+      var fileName = this.files[0] ? this.files[0].name : 'No file chosen';
+      document.getElementById('file-name').textContent = fileName;
+    });
+
+    // Handle drag and drop
+    const dropArea = document.querySelector('.border-dashed');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight() {
+      dropArea.classList.add('border-agri-green', 'bg-white');
+    }
+
+    function unhighlight() {
+      dropArea.classList.remove('border-agri-green', 'bg-white');
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      const input = document.getElementById('file-upload');
+      input.files = files;
+      document.getElementById('file-name').textContent = files[0].name;
+    }
+  </script>
+</body>
+</html>
